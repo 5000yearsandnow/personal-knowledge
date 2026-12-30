@@ -1,1 +1,50 @@
 
+name: Deploy Quartz knowledge site
+"on":
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Prepare public content
+        run: |
+          mkdir -p content
+          cp README.md content/index.md
+          cp '龙场悟道.md' content/
+      - uses: quartz-community/action@v1
+        with:
+          directory: content
+          configuration: |
+            configuration:
+              pageTitle: "5000 Years and Now"
+              locale: zh-CN
+              publishAssets: referenced
+              theme:
+                colors:
+                  lightMode:
+                    light: "#fbf7ef"
+                    darkgray: "#312d28"
+                    dark: "#24211e"
+                    secondary: "#795235"
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/deploy-pages@v5
